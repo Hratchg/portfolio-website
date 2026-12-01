@@ -79,11 +79,16 @@ export default function AboutPage() {
             <div className="grid w-full max-w-5xl items-center gap-x-14 md:grid-cols-[1fr_auto]">
               <div>
                 <div className="flex items-center justify-between gap-6">
-                  <RevealFx translateY={10} scale={1.1}>
-                    <h1 className="py-6 text-5xl font-semibold text-primary md:text-7xl" data-testid="text-hero-greeting">
-                      <TypedGreeting text="Wassup!" />
-                    </h1>
-                  </RevealFx>
+                  <div className="py-6">
+                    <RevealFx translateY={10} scale={1.1}>
+                      <h1 className="text-4xl font-semibold text-primary sm:text-5xl md:text-7xl" data-testid="text-hero-greeting">
+                        <TypedGreeting text="Hello there!" />
+                      </h1>
+                    </RevealFx>
+                    <RevealFx delay={1.9} translateY={6} speed="fast">
+                      <p className="mt-3 font-mono text-sm text-muted-foreground md:text-base">- Obi Wan</p>
+                    </RevealFx>
+                  </div>
                   <RevealFx delay={0.15} translateY={10} scale={1.05} className="md:hidden">
                     <div className="h-24 w-24 overflow-hidden rounded-full sm:h-28 sm:w-28">
                       <img src="/profile.jpg" alt={personalInfo.name} className="h-full w-full object-cover" />
