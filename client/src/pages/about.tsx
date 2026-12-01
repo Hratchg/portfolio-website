@@ -90,7 +90,7 @@ export default function AboutPage() {
                     </RevealFx>
                   </div>
                   <RevealFx delay={0.15} translateY={10} scale={1.05} className="md:hidden">
-                    <div className="h-24 w-24 overflow-hidden rounded-full sm:h-28 sm:w-28">
+                    <div className="h-24 w-24 overflow-hidden rounded-full border-2 border-primary sm:h-28 sm:w-28">
                       <img src="/profile.jpg" alt={personalInfo.name} className="h-full w-full object-cover" />
                     </div>
                   </RevealFx>
@@ -106,7 +106,7 @@ export default function AboutPage() {
                 </RevealFx>
               </div>
               <RevealFx delay={0.15} translateY={16} scale={1.05} className="hidden md:block">
-                <div className="aspect-square w-72 overflow-hidden rounded-full lg:w-80">
+                <div className="aspect-square w-72 overflow-hidden rounded-full border-[3px] border-primary lg:w-80">
                   <img src="/profile.jpg" alt={personalInfo.name} className="h-full w-full object-cover" />
                 </div>
               </RevealFx>

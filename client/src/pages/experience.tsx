@@ -254,8 +254,7 @@ export default function ExperiencePage() {
 
                 <RevealFx delay={0.1} translateY={16} className="flex-shrink-0">
                   <div className="relative mx-auto w-36 md:w-56">
-                    <div className="absolute inset-0 translate-x-2 translate-y-2 rounded-full border-2 border-primary/60" aria-hidden="true" />
-                    <div className="relative aspect-square overflow-hidden rounded-full border border-border">
+                    <div className="relative aspect-square overflow-hidden rounded-full border-2 border-primary">
                       <img src="/profile.jpg" alt={personalInfo.name} className="w-full h-full object-cover" />
                     </div>
                   </div>
