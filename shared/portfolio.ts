@@ -50,7 +50,7 @@ export const aboutInfo = {
     school: "University of California, Santa Barbara (UCSB)",
     degree: "B.S. in Data Science and Statistics",
     period: "2024 - 2026",
-    gpa: "3.51/4.0",
+    gpa: "3.66/4.0",
     coursework: [
       "Statistical Machine Learning",
       "Data Structures and Algorithms",

@@ -7,6 +7,7 @@
  *                         (CoursePick rename + live link, accurate tech stacks,
  *                         only the top 4 marked Featured, new sort order)
  *   personal_info       : tagline, intro
+ *   about_info          : education.gpa only (other education fields are left as edited)
  *
  * Rows that already match are reported as "already applied". Projects that exist
  * in the database but not in portfolio.ts are left untouched.
@@ -28,8 +29,8 @@ import "dotenv/config";
 import pg from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { eq } from "drizzle-orm";
-import { personalInfo as personalInfoTable, projects as projectsTable } from "../shared/schema";
-import { personalInfo, projects } from "../shared/portfolio";
+import { aboutInfo as aboutInfoTable, personalInfo as personalInfoTable, projects as projectsTable } from "../shared/schema";
+import { aboutInfo, personalInfo, projects } from "../shared/portfolio";
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) {
@@ -71,6 +72,28 @@ async function main() {
     } else {
       for (const f of fields) console.log(`  ${f}: ${JSON.stringify((pi as any)[f])} -> ${JSON.stringify((desired as any)[f])}`);
       if (!dryRun) await db.update(personalInfoTable).set(desired).where(eq(personalInfoTable.id, "main"));
+      changed++;
+    }
+  }
+
+  // GPA (only this field of education, so other inline-CMS edits are kept)
+  const [about] = await db.select().from(aboutInfoTable).where(eq(aboutInfoTable.id, "main"));
+  if (!about) {
+    console.error("\n✗ No about_info row with id='main'. Skipping GPA.");
+  } else {
+    const education = (about.education ?? {}) as Record<string, unknown>;
+    console.log("\nabout_info.education.gpa");
+    if (education.gpa === aboutInfo.education.gpa) {
+      console.log("  ✓ Already applied.");
+      skipped++;
+    } else {
+      console.log(`  gpa: ${JSON.stringify(education.gpa)} -> ${JSON.stringify(aboutInfo.education.gpa)}`);
+      if (!dryRun) {
+        await db
+          .update(aboutInfoTable)
+          .set({ education: { ...education, gpa: aboutInfo.education.gpa } })
+          .where(eq(aboutInfoTable.id, "main"));
+      }
       changed++;
     }
   }
