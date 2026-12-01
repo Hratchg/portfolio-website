@@ -6,49 +6,23 @@ const prefersReducedMotion = () =>
   typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 /* ------------------------------------------------------------------ */
-/* Greeting that rolls letter by letter through several languages      */
+/* Greeting that types itself out once, then leaves a blinking cursor  */
 /* ------------------------------------------------------------------ */
 
-export function GreetingRoll({ words, interval = 2800 }: { words: string[]; interval?: number }) {
-  const [index, setIndex] = useState(0);
-  const [phase, setPhase] = useState<"enter" | "shown" | "exit">("enter");
+export function TypedGreeting({ text, startDelay = 400, speed = 110 }: { text: string; startDelay?: number; speed?: number }) {
+  const [count, setCount] = useState(prefersReducedMotion() ? text.length : 0);
 
   useEffect(() => {
-    if (prefersReducedMotion() || words.length < 2) {
-      setPhase("shown");
-      return;
-    }
-    let t: ReturnType<typeof setTimeout>;
-    if (phase === "enter") t = setTimeout(() => setPhase("shown"), 30);
-    else if (phase === "shown") t = setTimeout(() => setPhase("exit"), interval);
-    else
-      t = setTimeout(() => {
-        setIndex((i) => (i + 1) % words.length);
-        setPhase("enter");
-      }, 450);
+    if (count >= text.length) return;
+    const t = setTimeout(() => setCount((n) => n + 1), count === 0 ? startDelay : speed);
     return () => clearTimeout(t);
-  }, [phase, interval, words.length]);
-
-  const word = words[index] ?? "";
-  const offset = phase === "enter" ? "110%" : phase === "exit" ? "-120%" : "0%";
+  }, [count, text, startDelay, speed]);
 
   return (
-    <span className="relative inline-flex">
-      <span className="sr-only">{words[0]}</span>
-      <span className="inline-flex overflow-hidden pb-3" aria-hidden="true">
-        {Array.from(word).map((ch, i) => (
-          <span
-            key={`${index}-${i}`}
-            className="inline-block whitespace-pre"
-            style={{
-              transform: `translateY(${offset})`,
-              transition: phase === "enter" ? "none" : "transform 600ms cubic-bezier(0.22, 1, 0.36, 1)",
-              transitionDelay: `${i * 35}ms`,
-            }}
-          >
-            {ch}
-          </span>
-        ))}
+    <span aria-label={text}>
+      <span aria-hidden="true">{text.slice(0, count)}</span>
+      <span aria-hidden="true" className="cursor-blink ml-1 inline-block w-[0.08em] translate-y-[0.08em] self-stretch bg-current">
+        &nbsp;
       </span>
     </span>
   );

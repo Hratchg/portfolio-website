@@ -11,11 +11,8 @@ import { ProjectCard } from "@/components/project-card";
 import { SectionHeading } from "@/components/section-heading";
 import { ExperienceTimeline } from "@/components/experience-timeline";
 import { GithubContributions, githubUser } from "@/components/github-contributions";
-import { CodeCard, ContactRows, GreetingRoll, Marquee, ScrollFillText, Section } from "@/components/home-fx";
+import { CodeCard, ContactRows, Marquee, ScrollFillText, Section, TypedGreeting } from "@/components/home-fx";
 import type { PersonalInfo, AboutInfo, Project, Experience, Skill } from "@/lib/types";
-
-/** Greetings in the languages Hratch speaks, plus a couple more. */
-const GREETINGS = ["Hello!", "Barev!", "Marhaba!", "Hola!", "Bonjour!"];
 
 /**
  * CMS text block: accent highlights normally, plain inline editor in edit mode.
@@ -75,26 +72,42 @@ export default function AboutPage() {
     <div className="flex min-h-screen flex-col">
       <Navbar />
       <main className="flex-1">
-        {/* Hero: rolling greeting + JSON card */}
-        <section className="relative flex min-h-[100dvh] flex-col items-center px-6 pt-28 md:pt-36">
+        {/* Hero: typed greeting + portrait, JSON card, contributions */}
+        <section className="relative flex min-h-[100dvh] flex-col items-center px-6 pt-28 md:pt-32">
           <div className="hero-grid pointer-events-none absolute inset-0" aria-hidden="true" />
           <div className="relative z-10 flex w-full flex-col items-center">
-            <RevealFx translateY={10} scale={1.1}>
-              <h1 className="py-6 text-5xl font-semibold text-primary md:text-6xl" data-testid="text-hero-greeting">
-                <GreetingRoll words={GREETINGS} />
-              </h1>
-            </RevealFx>
-            <RevealFx delay={0.2} translateY={10} scale={1.05} className="flex w-full justify-center">
-              <CodeCard
-                entries={[
-                  ["name", personalInfo.name],
-                  ["headline", personalInfo.tagline],
-                  ["interests", aboutInfo.interests],
-                ]}
-              />
-            </RevealFx>
+            <div className="grid w-full max-w-5xl items-center gap-x-14 md:grid-cols-[1fr_auto]">
+              <div>
+                <div className="flex items-center justify-between gap-6">
+                  <RevealFx translateY={10} scale={1.1}>
+                    <h1 className="py-6 text-5xl font-semibold text-primary md:text-7xl" data-testid="text-hero-greeting">
+                      <TypedGreeting text="Wassup!" />
+                    </h1>
+                  </RevealFx>
+                  <RevealFx delay={0.15} translateY={10} scale={1.05} className="md:hidden">
+                    <div className="h-24 w-24 overflow-hidden rounded-full sm:h-28 sm:w-28">
+                      <img src="/profile.jpg" alt={personalInfo.name} className="h-full w-full object-cover" />
+                    </div>
+                  </RevealFx>
+                </div>
+                <RevealFx delay={0.2} translateY={10} scale={1.05}>
+                  <CodeCard
+                    entries={[
+                      ["name", personalInfo.name],
+                      ["headline", personalInfo.tagline],
+                      ["interests", aboutInfo.interests],
+                    ]}
+                  />
+                </RevealFx>
+              </div>
+              <RevealFx delay={0.15} translateY={16} scale={1.05} className="hidden md:block">
+                <div className="aspect-square w-72 overflow-hidden rounded-full lg:w-80">
+                  <img src="/profile.jpg" alt={personalInfo.name} className="h-full w-full object-cover" />
+                </div>
+              </RevealFx>
+            </div>
             {ghUser && (
-              <RevealFx delay={0.35} translateY={12} className="mt-14 w-full max-w-2xl">
+              <RevealFx delay={0.35} translateY={12} className="mt-14 w-full max-w-5xl">
                 <section id="contributions" aria-labelledby="contrib-heading">
                   <h2 id="contrib-heading" className="mb-5 text-center text-xl font-semibold sm:text-2xl">
                     My GitHub contributions
@@ -112,7 +125,7 @@ export default function AboutPage() {
         {/* About */}
         <Section id="about" className="scroll-mt-16">
           <SectionHeading title="About me" subtitle="build.ship.iterate" />
-          <div className="grid items-center gap-12 md:grid-cols-[1.35fr_1fr] md:gap-16">
+          <div className="mx-auto max-w-3xl">
             <div className="font-mono">
               <RevealFx translateY={10} scale={1.1}>
                 {isEditMode ? (
@@ -140,11 +153,6 @@ export default function AboutPage() {
                 </div>
               </RevealFx>
             </div>
-            <RevealFx delay={0.15} translateY={16} scale={1.05} className="order-first md:order-none">
-              <div className="mx-auto aspect-square w-56 overflow-hidden rounded-full sm:w-64 md:w-full md:max-w-[340px]">
-                <img src="/profile.jpg" alt={personalInfo.name} className="h-full w-full object-cover" />
-              </div>
-            </RevealFx>
           </div>
         </Section>
 
