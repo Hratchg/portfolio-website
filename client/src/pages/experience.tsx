@@ -13,6 +13,8 @@ import { EditableList, DeleteButton } from "@/components/editable-list";
 import { EditableBullets } from "@/components/editable-bullets";
 import { EditableSelect, EditableToggle } from "@/components/editable-select";
 import { useEditMode } from "@/lib/edit-context";
+import { SectionHeading } from "@/components/section-heading";
+import { ExperienceTimeline } from "@/components/experience-timeline";
 import type { Experience, AboutInfo, Project, Skill, PersonalInfo } from "@/lib/types";
 import { Loader2 } from "lucide-react";
 import {
@@ -85,7 +87,7 @@ function SkillCategory({
   return (
     <div className="space-y-4">
       <h3
-        className="text-[24px] font-bold text-foreground"
+        className="font-mono text-sm font-medium uppercase tracking-wider text-muted-foreground"
         data-testid={`text-skill-category-${category.toLowerCase().replace(/\//g, "-")}`}
       >
         {category}
@@ -97,7 +99,7 @@ function SkillCategory({
             <Badge
               key={skill.id}
               variant="outline"
-              className="text-sm gap-1.5 relative group"
+              className="relative group gap-2 rounded-full border-border bg-card/50 px-3.5 py-1.5 text-sm font-medium text-foreground/90 transition-colors hover:border-primary/50 hover:text-primary [&>svg]:text-primary"
               data-testid={`badge-skill-${skill.name.toLowerCase().replace(/\s+/g, "-")}`}
             >
               {Icon && <Icon className="h-3.5 w-3.5" />}
@@ -197,205 +199,128 @@ export default function ExperiencePage() {
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
-      <main className="flex-1 pt-20">
-        {/* Two-column header like Matthew's about page */}
+      <main className="flex-1 pt-24">
         {personalInfo && (
           <section className="py-12 md:py-20">
             <div className="max-w-6xl mx-auto px-6">
-              <div className="flex flex-col md:flex-row gap-10 md:gap-16">
-                {/* Left sidebar — avatar, location, languages */}
-                <RevealFx delay={0} translateY={16} className="md:w-52 flex-shrink-0">
-                <div className="flex flex-col items-center md:items-start gap-4">
-                  <div className="w-36 h-36 rounded-full overflow-hidden">
-                    <img src="/profile.jpg" alt={personalInfo.name} className="w-full h-full object-cover" />
-                  </div>
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <MapPin className="h-4 w-4 text-primary/70" />
-                    California, USA
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <Badge variant="outline" className="rounded-full px-3 py-1 text-xs">English</Badge>
-                    <Badge variant="outline" className="rounded-full px-3 py-1 text-xs">Armenian</Badge>
-                    <Badge variant="outline" className="rounded-full px-3 py-1 text-xs">Arabic</Badge>
-                  </div>
-                </div>
-                </RevealFx>
-
-                {/* Right content — name, title, social, bio */}
+              <div className="flex flex-col-reverse md:flex-row md:items-center gap-10 md:gap-16">
                 <div className="flex-1">
                   <RevealFx delay={0} translateY={16}>
-                    <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.05]">
+                                        <h1 className="font-mono text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05]">
                       {personalInfo.name}
                     </h1>
                   </RevealFx>
-                  <RevealFx delay={0.15} translateY={16}>
-                    <p className="text-2xl md:text-3xl text-muted-foreground mt-2">
-                      Data Scientist · Software Engineer
+                  <RevealFx delay={0.1} translateY={16}>
+                    <p className="mt-4 font-mono text-lg md:text-xl text-foreground/90">
+                      Data Scientist <span className="text-primary">·</span> Software Engineer
+                    </p>
+                  </RevealFx>
+
+                  <RevealFx delay={0.2} translateY={16}>
+                    <p className="text-base md:text-lg text-muted-foreground leading-relaxed mt-6 max-w-2xl">
+                      I recently graduated from UCSB with a degree in Data Science and Statistics. I work with full-stack development, machine learning with an emphasis on natural language processing, data collection and cleaning. This site includes my work experience and information on projects I've worked on. Please feel free to reach out always looking forward to connecting.
                     </p>
                   </RevealFx>
 
                   <RevealFx delay={0.3} translateY={16}>
-                    <div className="flex flex-wrap gap-3 mt-6">
-                      <Button variant="outline" className="rounded-full gap-2" asChild>
-                        <a href={personalInfo.linkedin} target="_blank" rel="noopener noreferrer">
-                          <SiLinkedin className="h-4 w-4" />
-                          LinkedIn
+                    <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
+                      <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                        <MapPin className="h-4 w-4 text-primary" />
+                        California, USA
+                      </span>
+                      <span className="font-mono text-xs text-muted-foreground">
+                        English <span className="text-primary">/</span> Armenian <span className="text-primary">/</span> Arabic
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-2 mt-6">
+                      {[
+                        { href: personalInfo.linkedin, label: "LinkedIn", icon: <SiLinkedin className="h-4 w-4" />, ext: true },
+                        { href: `mailto:${personalInfo.email}`, label: "Email", icon: <Mail className="h-4 w-4" />, ext: false },
+                        { href: personalInfo.github, label: "GitHub", icon: <Github className="h-4 w-4" />, ext: true },
+                      ].map((l) => (
+                        <a
+                          key={l.label}
+                          href={l.href}
+                          {...(l.ext ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                          className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-semibold transition-colors hover:border-primary/60 hover:text-primary"
+                        >
+                          {l.icon}
+                          {l.label}
                         </a>
-                      </Button>
-                      <Button variant="outline" className="rounded-full gap-2" asChild>
-                        <a href={`mailto:${personalInfo.email}`}>
-                          <Mail className="h-4 w-4" />
-                          Email
-                        </a>
-                      </Button>
-                      <Button variant="outline" className="rounded-full gap-2" asChild>
-                        <a href={personalInfo.github} target="_blank" rel="noopener noreferrer">
-                          <Github className="h-4 w-4" />
-                          GitHub
-                        </a>
-                      </Button>
+                      ))}
                     </div>
                   </RevealFx>
-
-                  <RevealFx delay={0.45} translateY={20}>
-                    <p className="text-base text-foreground leading-relaxed mt-8 max-w-2xl">
-                      I recently graduated from UCSB with a degree in Data Science and Statistics. I work with full-stack development, machine learning with an emphasis on natural language processing, data collection and cleaning. This site includes my work experience and information on projects I've worked on. Please feel free to reach out always looking forward to connecting.
-                    </p>
-                  </RevealFx>
                 </div>
+
+                <RevealFx delay={0.1} translateY={16} className="flex-shrink-0">
+                  <div className="relative mx-auto w-36 md:w-56">
+                    <div className="absolute inset-0 translate-x-2 translate-y-2 rounded-full border-2 border-primary/60" aria-hidden="true" />
+                    <div className="relative aspect-square overflow-hidden rounded-full border border-border">
+                      <img src="/profile.jpg" alt={personalInfo.name} className="w-full h-full object-cover" />
+                    </div>
+                  </div>
+                </RevealFx>
               </div>
             </div>
           </section>
         )}
 
-        <section className="py-16 md:py-24">
+        <section className="py-12 md:py-20">
           <div className="max-w-6xl mx-auto px-6">
-            <RevealFx delay={0.6} translateY={20}>
-            <h1
-              className="text-4xl md:text-5xl font-bold mb-12"
-              data-testid="text-experience-page-heading"
-            >Work Experience</h1>
-            </RevealFx>
-
+            <SectionHeading title="Work experience" subtitle="where I've been building" />
             <EditableList table="experiences" onAdd={handleAddExperience} addLabel="Add Experience">
-              <div className="space-y-16">
-                {experiences.map((exp, i) => (
-                  <RevealFx key={exp.id} delay={0.75 + i * 0.15} translateY={20}>
-                  <div
-                    data-testid={`card-experience-${exp.id}`}
-                    className={`relative group ${isDeleted("experiences", exp.id) ? "opacity-50 pointer-events-none" : ""}`}
-                  >
-                    <DeleteButton table="experiences" id={exp.id} label="experience" />
-                    <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-2 mb-4">
-                      <div>
-                        <Editable
-                          value={exp.organization}
-                          table="experiences"
-                          id={exp.id}
-                          field="organization"
-                          as="h3"
-                          className="font-bold text-2xl"
-                          data-testid={`text-experience-org-${exp.id}`}
-                        />
-                        <Editable
-                          value={exp.role}
-                          table="experiences"
-                          id={exp.id}
-                          field="role"
-                          as="p"
-                          className="text-primary font-medium"
-                          data-testid={`text-experience-role-${exp.id}`}
-                        />
-                      </div>
-                      <div className="text-right">
-                        <p className="text-muted-foreground">
-                          <Editable value={exp.startDate} table="experiences" id={exp.id} field="startDate" as="span" /> - <Editable value={exp.endDate} table="experiences" id={exp.id} field="endDate" as="span" />
-                        </p>
-                        <p className="text-muted-foreground text-sm">
-                          <Editable value={exp.location} table="experiences" id={exp.id} field="location" as="span" />
-                        </p>
-                      </div>
-                    </div>
-
-                    <EditableBullets bullets={exp.bullets as string[]} table="experiences" id={exp.id} field="bullets" />
-                  </div>
-                  </RevealFx>
-                ))}
-              </div>
+              <ExperienceTimeline experiences={experiences} isDeleted={(id) => isDeleted("experiences", id)} />
             </EditableList>
           </div>
         </section>
 
-        <section className="py-16 md:py-24">
+        <section className="py-12 md:py-20">
           <div className="max-w-6xl mx-auto px-6">
-            <RevealFx delay={1.65} translateY={20}>
-            <h2
-              className="text-3xl md:text-4xl font-bold mb-4"
-              data-testid="text-education-heading"
-            >
-              Education
-            </h2>
-            <p className="text-lg text-muted-foreground mb-12">
-              Academic foundation and ongoing learning.
-            </p>
-            </RevealFx>
+            <SectionHeading title="Education" subtitle="where it started" />
 
             {aboutInfo && (
-              <RevealFx delay={1.8} translateY={20}>
-              <Card className="max-w-3xl">
-                <CardContent className="p-8">
-                  <div className="flex items-start gap-6">
-                    <div className="p-3 rounded-md bg-primary/10">
-                      <GraduationCap className="h-8 w-8 text-primary" />
+              <RevealFx translateY={20}>
+                <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-card/50 p-6 md:p-8">
+                  <div className="flex flex-col sm:flex-row items-start gap-5">
+                    <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <GraduationCap className="h-6 w-6" />
                     </div>
                     <div className="space-y-3">
-                      <h3
-                        className="font-semibold text-xl"
-                        data-testid="text-edu-school"
-                      >
+                      <h3 className="font-bold text-xl" data-testid="text-edu-school">
                         {aboutInfo.education.school}
                       </h3>
-                      <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
-                        <span
-                          className="text-primary font-medium"
-                          data-testid="text-edu-degree"
-                        >
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                        <span className="text-primary font-semibold" data-testid="text-edu-degree">
                           {aboutInfo.education.degree}
                         </span>
-                        <span className="text-muted-foreground">
-                          {aboutInfo.education.period}
+                        <span className="font-mono text-sm text-muted-foreground">{aboutInfo.education.period}</span>
+                        <span className="font-mono text-sm text-muted-foreground" data-testid="text-edu-gpa">
+                          GPA {aboutInfo.education.gpa}
                         </span>
                       </div>
-                      <p className="text-muted-foreground" data-testid="text-edu-gpa">
-                        GPA: {aboutInfo.education.gpa}
-                      </p>
-                      <p className="text-sm text-muted-foreground" data-testid="text-edu-coursework">
-                        <span className="font-medium">Relevant Coursework:</span>{" "}
-                        {aboutInfo.education.coursework.join(", ")}
-                      </p>
+                      <div data-testid="text-edu-coursework">
+                        <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground mb-2">Relevant coursework</p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {aboutInfo.education.coursework.map((c) => (
+                            <span key={c} className="rounded-full bg-secondary px-2.5 py-0.5 text-xs text-foreground/85">{c}</span>
+                          ))}
+                        </div>
+                      </div>
                     </div>
                   </div>
-                </CardContent>
-              </Card>
+                </div>
               </RevealFx>
             )}
           </div>
         </section>
 
-          <section id="skills" className="py-16 md:py-24">
-            <div className="max-w-6xl mx-auto px-6">
-              <RevealFx delay={1.95} translateY={20}>
-              <h2
-                className="text-3xl md:text-4xl font-bold mb-12"
-                data-testid="text-skills-heading"
-              >
-                Technical Skills
-              </h2>
-              </RevealFx>
+        <section id="skills" className="py-12 md:py-20">
+          <div className="max-w-6xl mx-auto px-6">
+            <SectionHeading title="Technical skills" subtitle="my toolbox" />
 
-              <div className="space-y-10">
-                {categoryOrder.map((category, j) => (
-                  <RevealFx key={category} delay={2.1 + j * 0.15} translateY={20}>
+            <div className="space-y-10">
+              {categoryOrder.map((category, j) => (
+                <RevealFx key={category} delay={j * 0.08} translateY={20}>
                   <SkillCategory
                     category={category}
                     categorySkills={(groupedSkills[category] || []).filter((s) => !isDeleted("skills", s.id))}
@@ -403,13 +328,13 @@ export default function ExperiencePage() {
                     onAddSkill={handleAddSkill}
                     onDeleteSkill={handleDeleteSkill}
                   />
-                  </RevealFx>
-                ))}
-              </div>
+                </RevealFx>
+              ))}
             </div>
-          </section>
-        </main>
-        <Footer />
-      </div>
+          </div>
+        </section>
+      </main>
+      <Footer />
+    </div>
   );
 }
