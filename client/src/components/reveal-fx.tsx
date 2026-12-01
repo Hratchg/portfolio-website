@@ -6,6 +6,10 @@ interface RevealFxProps {
   /** Seconds to wait after the element scrolls into view. */
   delay?: number;
   translateY?: number;
+  /** Horizontal offset to slide in from (px, negative = from the left). */
+  translateX?: number;
+  /** Starting scale, e.g. 1.1 to settle down into place. */
+  scale?: number;
   className?: string;
 }
 
@@ -20,6 +24,8 @@ export function RevealFx({
   speed = "medium",
   delay = 0,
   translateY = 16,
+  translateX = 0,
+  scale = 1,
   className = "",
 }: RevealFxProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -80,7 +86,7 @@ export function RevealFx({
         transitionProperty: "opacity, transform, filter",
         transitionDuration: `${duration}s`,
         transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
-        transform: isRevealed ? "translateY(0)" : `translateY(${translateY}px)`,
+        transform: isRevealed ? "none" : `translate(${translateX}px, ${translateY}px) scale(${scale})`,
         filter: isRevealed ? "blur(0)" : "blur(8px)",
         opacity: isRevealed ? 1 : 0,
       }}

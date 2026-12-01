@@ -1,106 +1,135 @@
-import { useState, useEffect } from "react";
-import { Sun, Moon, FileText } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
-import { useTheme } from "@/lib/theme-provider";
 import { useContent } from "@/lib/use-content";
 import type { NavLink, PersonalInfo } from "@/lib/types";
 
-/** Short labels for the compact (scrolled / mobile) nav. Falls back to the CMS label. */
+/** Short labels for the nav. Falls back to the CMS label. */
 function shortLabel(label: string) {
   const map: Record<string, string> = { "About Me": "About", "Personal Projects": "Projects" };
   return map[label] ?? label;
 }
 
-export function Logo({ name }: { name?: string }) {
-  const first = (name ?? "home").split(" ")[0].toLowerCase();
+/** Stacked first/last name with a green bracket. `compact` is the one-line pill version. */
+export function Logo({ name, compact = false }: { name?: string; compact?: boolean }) {
+  const [first = "", last = ""] = (name ?? "").toUpperCase().split(" ");
+  if (compact) {
+    return (
+      <span className="flex items-center gap-1 px-2 font-mono text-sm font-bold tracking-tight">
+        <span className="text-primary">[</span>
+        {first.charAt(0)}
+        {last.charAt(0)}
+        <span className="text-primary">]</span>
+      </span>
+    );
+  }
   return (
-    <Link
-      href="/"
-      className="group font-mono text-[15px] font-semibold tracking-tight text-foreground"
-      aria-label="Home"
-      data-testid="link-logo"
-    >
-      <span className="text-primary transition-colors group-hover:text-foreground">~/</span>
-      {first}
-      <span className="cursor-blink text-primary">_</span>
-    </Link>
+    <span className="flex items-stretch gap-2">
+      <span className="w-1.5 rounded-sm bg-primary" aria-hidden="true" />
+      <span className="flex flex-col font-sans text-[15px] font-extrabold leading-[1.05] tracking-tight">
+        <span>{first}</span>
+        <span>{last}</span>
+      </span>
+    </span>
   );
 }
 
+/**
+ * Two navs, like the reference: a full-width bar at the top of the page, and
+ * a floating pill that drops in once you scroll. The pill has a soft
+ * highlight that slides under whichever link you hover.
+ */
 export function Navbar() {
   const [location] = useLocation();
-  const { theme, toggleTheme } = useTheme();
   const { data: navLinksData } = useContent<NavLink[]>("/api/content/nav-links");
   const { data: personalInfo } = useContent<PersonalInfo>("/api/content/personal-info");
   const links = navLinksData ?? [];
   const [scrolled, setScrolled] = useState(false);
+  const pillRef = useRef<HTMLElement>(null);
+  const [hl, setHl] = useState<{ left: number; width: number } | null>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 60);
+    const onScroll = () => setScrolled(window.scrollY > 80);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const themeButton = (
-    <button
-      className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-primary"
-      onClick={toggleTheme}
-      aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
-      data-testid="button-theme-toggle"
-    >
-      {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
-    </button>
-  );
+  const moveHighlight = (e: React.MouseEvent<HTMLElement>) => {
+    const nav = pillRef.current;
+    if (!nav) return;
+    const a = e.currentTarget.getBoundingClientRect();
+    const n = nav.getBoundingClientRect();
+    setHl({ left: a.left - n.left, width: a.width });
+  };
+
+  const isActive = (href: string) => location === href;
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50">
+    <>
+      {/* Top bar */}
       <div
-        className={`mx-auto flex items-center justify-between transition-all duration-500 ease-out ${
-          scrolled
-            ? "mt-3 max-w-[calc(100%-1.5rem)] rounded-full border border-border bg-background/75 px-3 py-1.5 shadow-lg backdrop-blur-xl sm:max-w-fit sm:gap-6 sm:pl-5"
-            : "mt-0 max-w-6xl border border-transparent px-5 py-5 sm:px-6"
+        className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+          scrolled ? "pointer-events-none -translate-y-10 opacity-0" : "opacity-100"
         }`}
       >
-        <Logo name={personalInfo?.name} />
-
-        <nav className="flex items-center gap-0.5 sm:gap-1" aria-label="Main">
-          {links.map((link) => {
-            const isActive = location === link.href;
-            return (
+        <div className="flex items-center justify-between px-5 py-4 backdrop-blur-sm md:px-16">
+          <Link href="/" aria-label="Home" data-testid="link-logo">
+            <Logo name={personalInfo?.name} />
+          </Link>
+          <nav className="flex gap-5 md:gap-10" aria-label="Main">
+            {links.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`relative rounded-full px-2.5 py-1.5 text-[13px] font-semibold transition-colors sm:px-3.5 sm:text-sm ${
-                  isActive ? "text-primary" : "text-foreground/80 hover:text-foreground"
+                className={`text-sm font-semibold transition-colors duration-300 hover:text-primary ${
+                  isActive(link.href) ? "text-primary" : ""
                 }`}
-                aria-current={isActive ? "page" : undefined}
+                aria-current={isActive(link.href) ? "page" : undefined}
                 data-testid={`link-nav-${link.label.toLowerCase().replace(/\s+/g, "-")}`}
               >
-                <span className="sm:hidden">{shortLabel(link.label)}</span>
-                <span className="hidden sm:inline">{scrolled ? shortLabel(link.label) : link.label}</span>
-                {isActive && (
-                  <span className="absolute inset-x-3 -bottom-0.5 h-px bg-primary" aria-hidden="true" />
-                )}
+                {shortLabel(link.label)}
               </Link>
-            );
-          })}
-          {personalInfo?.resumeUrl && (
-            <a
-              href={personalInfo.resumeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ml-1 hidden items-center gap-1.5 rounded-full border border-primary/40 px-3 py-1 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground md:inline-flex"
-              data-testid="link-nav-resume"
-            >
-              <FileText className="h-3.5 w-3.5" />
-              Resume
-            </a>
-          )}
-          <div className="mx-1 h-4 w-px bg-border" />
-          {themeButton}
-        </nav>
+            ))}
+          </nav>
+        </div>
       </div>
-    </header>
+
+      {/* Floating pill */}
+      <div
+        className={`fixed inset-x-0 top-3 z-50 flex justify-center transition-all duration-300 ${
+          scrolled ? "opacity-100" : "pointer-events-none -translate-y-10 opacity-0"
+        }`}
+      >
+        <div className="rounded-full backdrop-blur">
+          <nav
+            ref={pillRef}
+            className="relative flex gap-1 rounded-full bg-white/15 p-1"
+            aria-label="Main (compact)"
+            onMouseLeave={() => setHl(null)}
+          >
+            <span
+              className="pointer-events-none absolute inset-y-1 rounded-full bg-white/15 blur-[2px] transition-all duration-300 ease-out"
+              style={{ left: hl?.left ?? 0, width: hl?.width ?? 0, opacity: hl ? 1 : 0 }}
+              aria-hidden="true"
+            />
+            <Link href="/" className="relative flex items-center rounded-full px-2 py-1.5" onMouseEnter={moveHighlight} aria-label="Home">
+              <Logo name={personalInfo?.name} compact />
+            </Link>
+            {links.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                onMouseEnter={moveHighlight}
+                className={`relative rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors sm:px-4 ${
+                  isActive(link.href) ? "text-primary" : ""
+                }`}
+              >
+                {shortLabel(link.label)}
+              </Link>
+            ))}
+          </nav>
+        </div>
+      </div>
+    </>
   );
 }

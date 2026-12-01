@@ -13,6 +13,8 @@ import { EditableList, DeleteButton } from "@/components/editable-list";
 import { EditableBullets } from "@/components/editable-bullets";
 import { EditableSelect, EditableToggle } from "@/components/editable-select";
 import { useEditMode } from "@/lib/edit-context";
+import { SectionHeading } from "@/components/section-heading";
+import { ExperienceTimeline } from "@/components/experience-timeline";
 import type { Experience, AboutInfo, Project, Skill, PersonalInfo } from "@/lib/types";
 import { Loader2 } from "lucide-react";
 import {
@@ -204,8 +206,7 @@ export default function ExperiencePage() {
               <div className="flex flex-col-reverse md:flex-row md:items-center gap-10 md:gap-16">
                 <div className="flex-1">
                   <RevealFx delay={0} translateY={16}>
-                    <p className="mb-3 font-mono text-sm text-primary">// experience</p>
-                    <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05]">
+                                        <h1 className="font-mono text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05]">
                       {personalInfo.name}
                     </h1>
                   </RevealFx>
@@ -266,83 +267,20 @@ export default function ExperiencePage() {
 
         <section className="py-12 md:py-20">
           <div className="max-w-6xl mx-auto px-6">
-            <RevealFx translateY={20}>
-              <p className="mb-3 font-mono text-sm text-primary">// where I've worked</p>
-              <h2
-                className="text-3xl md:text-4xl font-bold mb-12 md:mb-16"
-                data-testid="text-experience-page-heading"
-              >Work Experience</h2>
-            </RevealFx>
-
+            <SectionHeading title="Work experience" subtitle="where I've been building" />
             <EditableList table="experiences" onAdd={handleAddExperience} addLabel="Add Experience">
-              <ol className="relative border-l border-border ml-1.5 md:ml-0 space-y-14">
-                {experiences.map((exp) => (
-                  <li key={exp.id} className="relative pl-8 md:pl-12">
-                    <span
-                      className="absolute -left-[7px] top-2 h-3.5 w-3.5 rounded-full border-2 border-primary bg-background"
-                      aria-hidden="true"
-                    />
-                    <RevealFx translateY={20}>
-                      <div
-                        data-testid={`card-experience-${exp.id}`}
-                        className={`relative group ${isDeleted("experiences", exp.id) ? "opacity-50 pointer-events-none" : ""}`}
-                      >
-                        <DeleteButton table="experiences" id={exp.id} label="experience" />
-                        <p className="font-mono text-xs uppercase tracking-wider text-primary mb-2">
-                          <Editable value={exp.startDate} table="experiences" id={exp.id} field="startDate" as="span" /> — <Editable value={exp.endDate} table="experiences" id={exp.id} field="endDate" as="span" />
-                        </p>
-                        <div className="flex flex-col md:flex-row md:justify-between md:items-baseline gap-1 mb-4">
-                          <div>
-                            <Editable
-                              value={exp.role}
-                              table="experiences"
-                              id={exp.id}
-                              field="role"
-                              as="h3"
-                              className="font-bold text-xl md:text-2xl"
-                              data-testid={`text-experience-role-${exp.id}`}
-                            />
-                            <Editable
-                              value={exp.organization}
-                              table="experiences"
-                              id={exp.id}
-                              field="organization"
-                              as="p"
-                              className="text-primary font-semibold mt-0.5"
-                              data-testid={`text-experience-org-${exp.id}`}
-                            />
-                          </div>
-                          <p className="text-muted-foreground text-sm md:text-right inline-flex items-center gap-1.5">
-                            <MapPin className="h-3.5 w-3.5" />
-                            <Editable value={exp.location} table="experiences" id={exp.id} field="location" as="span" />
-                          </p>
-                        </div>
-
-                        <EditableBullets bullets={exp.bullets as string[]} table="experiences" id={exp.id} field="bullets" className="max-w-3xl leading-relaxed" />
-                      </div>
-                    </RevealFx>
-                  </li>
-                ))}
-              </ol>
+              <ExperienceTimeline experiences={experiences} isDeleted={(id) => isDeleted("experiences", id)} />
             </EditableList>
           </div>
         </section>
 
         <section className="py-12 md:py-20">
           <div className="max-w-6xl mx-auto px-6">
-            <RevealFx translateY={20}>
-              <p className="mb-3 font-mono text-sm text-primary">// education</p>
-              <h2
-                className="text-3xl md:text-4xl font-bold mb-12"
-                data-testid="text-education-heading"
-              >
-                Education
-              </h2>
-            </RevealFx>
+            <SectionHeading title="Education" subtitle="where it started" />
 
             {aboutInfo && (
               <RevealFx translateY={20}>
-                <div className="max-w-3xl rounded-2xl border border-border bg-card/50 p-6 md:p-8">
+                <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-card/50 p-6 md:p-8">
                   <div className="flex flex-col sm:flex-row items-start gap-5">
                     <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                       <GraduationCap className="h-6 w-6" />
@@ -378,15 +316,7 @@ export default function ExperiencePage() {
 
         <section id="skills" className="py-12 md:py-20">
           <div className="max-w-6xl mx-auto px-6">
-            <RevealFx translateY={20}>
-              <p className="mb-3 font-mono text-sm text-primary">// toolbox</p>
-              <h2
-                className="text-3xl md:text-4xl font-bold mb-12"
-                data-testid="text-skills-heading"
-              >
-                Technical Skills
-              </h2>
-            </RevealFx>
+            <SectionHeading title="Technical skills" subtitle="my toolbox" />
 
             <div className="space-y-10">
               {categoryOrder.map((category, j) => (
