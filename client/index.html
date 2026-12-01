@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+    <meta name="theme-color" content="#252724" />
     <meta name="description" content="Hratch Ghanime - New-grad software engineer from UCSB. Projects, live demos and experience." />
     <meta property="og:title" content="Hratch Ghanime | Software Engineer" />
     <meta property="og:description" content="New-grad software engineer from UCSB. Projects, live demos and experience." />
@@ -16,7 +17,12 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..800&family=DM+Sans:opsz,wght@9..40,300..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+      // Apply the saved theme before first paint to avoid a light/dark flash.
+      try { if (localStorage.getItem("theme") !== "light") document.documentElement.classList.add("dark"); }
+      catch (e) { document.documentElement.classList.add("dark"); }
+    </script>
   </head>
   <body>
     <div id="root"></div>

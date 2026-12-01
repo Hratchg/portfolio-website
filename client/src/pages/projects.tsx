@@ -40,19 +40,20 @@ export default function ProjectsPage() {
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
-      <main className="flex-1 pt-20">
-        <section className="py-16 md:py-24">
+      <main className="flex-1 pt-24">
+        <section className="py-12 md:py-20">
           <div className="max-w-6xl mx-auto px-6">
             <RevealFx delay={0} translateY={20}>
+              <p className="mb-3 font-mono text-sm text-primary">// projects</p>
               <h1 className="text-4xl md:text-5xl font-bold mb-4" data-testid="text-projects-heading">
                 Personal Projects
               </h1>
-              <p className="text-lg text-muted-foreground mb-12">
+              <p className="text-lg text-muted-foreground mb-12 md:mb-16 max-w-2xl">
                 Things I've built and shipped. Live demos where available.
               </p>
             </RevealFx>
 
-            <RevealFx delay={0.2} translateY={24}>
+            <RevealFx delay={0.1} translateY={24}>
               <EditableList table="projects" onAdd={handleAddProject} addLabel="Add Project">
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
                   {allProjects.map((project) => (
