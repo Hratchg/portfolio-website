@@ -10,7 +10,6 @@ export function Footer() {
   const links = [
     { label: "LinkedIn", href: personalInfo.linkedin, external: true },
     { label: "GitHub", href: personalInfo.github, external: true },
-    { label: "Resume", href: personalInfo.resumeUrl, external: true },
     { label: "Email", href: `mailto:${personalInfo.email}`, external: false },
   ].filter((l) => l.href);
 
