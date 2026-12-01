@@ -218,7 +218,6 @@ export default function AboutPage() {
               { label: "LinkedIn", sub: "Let's connect", href: personalInfo.linkedin, external: true },
               { label: "GitHub", sub: "See the code behind the projects", href: personalInfo.github, external: true },
               { label: "Email", sub: personalInfo.email, href: `mailto:${personalInfo.email}` },
-              { label: "Resume", sub: "One page, PDF", href: personalInfo.resumeUrl, external: true },
             ]}
           />
         </Section>
